@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Reset */
+body { margin: 0; padding: 0; font-family: "Noto Serif SC", Georgia, serif; font-size: 11pt; line-height: 1.7; color: #333; text-align: justify; text-align-last: left; }
+
+/* Page setup */
+@page { size: A4; margin: 2.5cm 2cm; @top-center { content: string(doctitle); font-size: 9pt; color: #999; } @bottom-center { content: counter(page); font-size: 9pt; color: #999; } }
+@page :first { margin: 0; @top-center { content: none; } @bottom-center { content: none; } }
+@page cover { @top-center { content: none; } @bottom-center { content: none; } }
+body { string-set: doctitle ""; }
+h1 { string-set: doctitle content(); }
+
+/* Cover - Swiss Style */
+.cover { page: cover; width: 210mm; height: 297mm; margin: 0; position: relative; overflow: hidden; page-break-after: always; background: linear-gradient(135deg, #0a1628 0%, #1a2d4a 50%, #0d2137 100%); }
+.cover::before { content: ''; position: absolute; top: 40mm; left: 20mm; width: 170mm; height: 1px; background: rgba(79,209,197,0.3); }
+.cover::after { content: ''; position: absolute; bottom: 60mm; left: 20mm; width: 60mm; height: 3px; background: #4FD1C5; }
+.cover-decoration { position: absolute; top: 50mm; right: 20mm; width: 80mm; height: 80mm; border: 1px solid rgba(79,209,197,0.15); border-radius: 50%; }
+.cover-decoration2 { position: absolute; top: 70mm; right: 40mm; width: 40mm; height: 40mm; border: 1px solid rgba(99,179,237,0.2); border-radius: 50%; }
+.cover-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; width: 80%; z-index: 1; }
+.cover-title { font-size: 32pt; font-weight: 700; color: #fff; margin-bottom: 0.8cm; letter-spacing: 0.05em; }
+.cover-subtitle { font-size: 14pt; color: rgba(255,255,255,0.6); margin-bottom: 3cm; font-weight: 400; }
+.cover-meta { font-size: 11pt; color: rgba(255,255,255,0.5); line-height: 2.2; }
+.cover-meta span { color: #4FD1C5; }
+
+/* TOC */
+.toc-page { page: toc; page-break-after: always; }
+.toc-title { font-size: 20pt; font-weight: 700; color: #0a1628; margin-bottom: 1.5cm; text-align: center; }
+.toc { list-style: none; padding: 0; margin: 0; }
+.toc li { margin-bottom: 0.6em; }
+.toc a { color: #333; text-decoration: none; display: flex; }
+.toc a::after { content: leader('.') target-counter(attr(href url), page); flex-shrink: 0; margin-left: 0.5em; }
+.toc-l1 { font-weight: 600; font-size: 12pt; }
+.toc-l2 { padding-left: 1.5em; font-size: 11pt; }
+
+/* Headings */
+h1 { font-size: 20pt; font-weight: 700; color: #0a1628; margin-top: 0; margin-bottom: 0.8cm; page-break-after: avoid; border-bottom: 2px solid #4FD1C5; padding-bottom: 0.3cm; }
+h2 { font-size: 14pt; font-weight: 600; color: #1a2d4a; margin-top: 1cm; margin-bottom: 0.5cm; page-break-after: avoid; border-left: 4px solid #4FD1C5; padding-left: 0.5cm; }
+h3 { font-size: 12pt; font-weight: 600; color: #333; margin-top: 0.8cm; margin-bottom: 0.4cm; page-break-after: avoid; }
+
+/* Tables - three-line style */
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 0.8cm 0; font-size: 10pt; box-sizing: border-box; }
+thead { display: table-header-group; }
+thead tr { border-top: 2px solid #333; border-bottom: 1px solid #333; }
+th { padding: 8px 10px; text-align: left; font-weight: 600; background: #f8f9fa; }
+td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+tbody tr:last-child { border-bottom: 2px solid #333; }
+tr { page-break-inside: avoid; }
+caption { font-weight: 600; margin-bottom: 0.3cm; text-align: left; }
+caption::before { content: attr(data-label) "  "; }
+
+/* Alert boxes */
+.alert { border-left: 4px solid #F6AD55; padding: 0.8cm 1cm; margin: 0.8cm 0; background: #fffaf0; }
+.alert-title { font-weight: 700; color: #c05621; margin-bottom: 0.3cm; }
+.alert-high { border-left-color: #F56565; background: #fff5f5; }
+.alert-high .alert-title { color: #c53030; }
+.alert-info { border-left-color: #63B3ED; background: #f0f9ff; }
+.alert-info .alert-title { color: #2b6cb0; }
+
+/* Data highlight */
+.data-highlight { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: 600; }
+.dh-warm { background: #FED7D7; color: #C53030; }
+.dh-cold { background: #C6F6D5; color: #276749; }
+.dh-neutral { background: #E2E8F0; color: #4A5568; }
+.dh-warning { background: #FEEBC8; color: #C05621; }
+
+/* Prevent overflow */
+pre, table, figure, img, svg, blockquote { max-width: 100%; box-sizing: border-box; }
+a { word-break: break-all; color: #2b6cb0; }
+p { margin: 0.4cm 0; }
+ul, ol { margin: 0.4cm 0; padding-left: 1.5em; }
+li { margin-bottom: 0.2cm; }
+
+/* Summary box */
+.summary-box { border: 1px solid #e2e8f0; padding: 0.8cm; margin: 0.8cm 0; background: #f7fafc; }
+.summary-box-title { font-weight: 700; color: #2d3748; margin-bottom: 0.5cm; font-size: 12pt; }
+
+/* Footer note */
+.footer-note { margin-top: 2cm; padding-top: 0.5cm; border-top: 1px solid #e2e8f0; font-size: 9pt; color: #999; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-decoration"></div>
+  <div class="cover-decoration2"></div>
+  <div class="cover-content">
+    <h1 class="cover-title">全球气象监测报告</h1>
+    <p class="cover-subtitle">海洋-大气耦合系统 · 农业气象 · 气候异常预警</p>
+    <div class="cover-meta">
+      <p>报告日期：<span>2026年7月3日</span></p>
+      <p>监测周期：2026年6月</p>
+      <p>数据来源：NOAA · BOM · Open-Meteo · 中国天气网</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc-page">
+  <div class="toc-title">目 录</div>
+  <ul class="toc">
+    <li class="toc-l1"><a href="#sec1">一、海洋-大气指数总览</a></li>
+    <li class="toc-l1"><a href="#sec2">二、ENSO 深度监测</a></li>
+    <li class="toc-l2"><a href="#sec2-1">2.1 当前状态</a></li>
+    <li class="toc-l2"><a href="#sec2-2">2.2 模型预测</a></li>
+    <li class="toc-l2"><a href="#sec2-3">2.3 农业影响</a></li>
+    <li class="toc-l1"><a href="#sec3">三、PDO 深度监测</a></li>
+    <li class="toc-l1"><a href="#sec4">四、NAO 监测</a></li>
+    <li class="toc-l1"><a href="#sec5">五、IOD 监测</a></li>
+    <li class="toc-l1"><a href="#sec6">六、全球海温概况</a></li>
+    <li class="toc-l1"><a href="#sec7">七、主要产区气象监测</a></li>
+    <li class="toc-l1"><a href="#sec8">八、AI 交易策略总结</a></li>
+    <li class="toc-l1"><a href="#sec9">九、重点风险提示</a></li>
+    <li class="toc-l1"><a href="#sec10">十、数据说明与免责声明</a></li>
+  </ul>
+</div>
+
+<!-- Section 1 -->
+<h1 id="sec1">一、海洋-大气指数总览</h1>
+
+<table>
+  <caption data-label="表1">四大气候指数当前状态（2026年6月）</caption>
+  <thead>
+    <tr><th>指数</th><th>当前值</th><th>状态</th><th>趋势</th><th>影响等级</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>ENSO (Niño3.4)</strong></td><td><span class="data-highlight dh-warm">+1.80°C</span></td><td>厄尔尼诺</td><td>快速增强</td><td><strong>高</strong></td></tr>
+    <tr><td><strong>PDO</strong></td><td><span class="data-highlight dh-cold">-1.76</span></td><td>冷相位</td><td>持续负相位</td><td><strong>中高</strong></td></tr>
+    <tr><td><strong>NAO</strong></td><td><span class="data-highlight dh-neutral">-0.74</span></td><td>负相位</td><td>波动</td><td>中</td></tr>
+    <tr><td><strong>IOD (DMI)</strong></td><td><span class="data-highlight dh-neutral">-0.02°C</span></td><td>中性</td><td>关注转正风险</td><td>中</td></tr>
+  </tbody>
+</table>
+
+<div class="summary-box">
+  <div class="summary-box-title">核心结论</div>
+  <p>当前全球气候系统处于<strong>厄尔尼诺快速增强 + PDO强负相位</strong>的组合状态。ENSO已进入中强事件范畴，预计秋季达到峰值（+2.0°C以上）。PDO持续5年冷相位，与ENSO形成罕见的反向配置，可能减弱ENSO对传统受影响区域的影响强度。IOD当前中性但存在转正风险，需密切关注。</p>
+</div>
+
+<!-- Section 2 -->
+<h1 id="sec2">二、ENSO 深度监测</h1>
+
+<h2 id="sec2-1">2.1 当前状态</h2>
+
+<table>
+  <caption data-label="表2">ENSO各区域海温异常（2026年6月）</caption>
+  <thead>
+    <tr><th>区域</th><th>SST异常</th><th>指标说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Niño 1+2</td><td><span class="data-highlight dh-warm">+2.1°C</span></td><td>赤道东太平洋近岸，反映沿岸厄尔尼诺强度</td></tr>
+    <tr><td>Niño 3</td><td><span class="data-highlight dh-warm">+1.9°C</span></td><td>东太平洋120°W-90°W</td></tr>
+    <tr><td>Niño 3.4</td><td><span class="data-highlight dh-warm">+1.8°C</span></td><td>核心监测区，ONI计算基准</td></tr>
+    <tr><td>Niño 4</td><td><span class="data-highlight dh-warm">+1.2°C</span></td><td>中太平洋160°E-150°W</td></tr>
+    <tr><td>SOI</td><td><span class="data-highlight dh-warm">-25.2</span></td><td>南方涛动指数，负值确认大气响应</td></tr>
+  </tbody>
+</table>
+
+<p>ONI（海洋尼诺指数）≥ +0.5°C 持续超过5个月，<strong>厄尔尼诺事件已正式形成</strong>。当前处于中强事件范畴，大气-海洋耦合已完全建立，沃克环流显著减弱。</p>
+
+<div class="alert alert-high">
+  <div class="alert-title">异常提醒：快速增强</div>
+  <p>厄尔尼诺正在快速增强中。Niño3.4从2026年1月的+1.2°C升至6月的+1.8°C，半年增幅达0.6°C。IRI/CPC模型预测未来3个月将继续升温。</p>
+</div>
+
+<h2 id="sec2-2">2.2 模型预测</h2>
+
+<table>
+  <caption data-label="表3">ENSO预测模型共识（IRI/CPC，2026年6月发布）</caption>
+  <thead>
+    <tr><th>预测时段</th><th>平均预测值</th><th>模型范围</th><th>厄尔尼诺概率</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>JJA 2026 (6-8月)</td><td>+1.9°C</td><td>+1.5 ~ +2.3°C</td><td>100%</td></tr>
+    <tr><td>SON 2026 (9-11月)</td><td><strong>+2.1°C</strong></td><td>+1.6 ~ +2.6°C</td><td>100%</td></tr>
+    <tr><td>OND 2026 (10-12月)</td><td>+1.8°C</td><td>+1.2 ~ +2.4°C</td><td>95%</td></tr>
+    <tr><td>NDJ 2026-27 (11-1月)</td><td>+1.4°C</td><td>+0.8 ~ +2.0°C</td><td>85%</td></tr>
+  </tbody>
+</table>
+
+<p>IRI 24个动力/统计模型<strong>全部维持正值预测</strong>。13/24个模型预测SON 2026出现<strong>极强厄尔尼诺（≥+2.0°C）</strong>。预计峰值出现在<strong>2026年9-11月</strong>，事件持续至2027年初。</p>
+
+<h2 id="sec2-3">2.3 农业影响</h2>
+
+<table>
+  <caption data-label="表4">厄尔尼诺对主要农业区的影响</caption>
+  <thead>
+    <tr><th>地区</th><th>降水影响</th><th>受影响作物</th><th>风险等级</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>东南亚（印尼/马来）</td><td>降水偏少，干旱风险</td><td>棕榈油、橡胶</td><td><span class="data-highlight dh-warning">高</span></td></tr>
+    <tr><td>印度</td><td>季风减弱</td><td>水稻、棉花</td><td><span class="data-highlight dh-warning">高</span></td></tr>
+    <tr><td>澳大利亚东部</td><td>降水偏少</td><td>小麦、大麦</td><td>中高</td></tr>
+    <tr><td>巴西南部/阿根廷</td><td>降水偏多</td><td>大豆、玉米</td><td>中</td></tr>
+    <tr><td>美国南部</td><td>冬季降水偏多</td><td>棉花、柑橘</td><td>中</td></tr>
+    <tr><td>中国南方</td><td>降水偏多，台风活跃</td><td>水稻、甘蔗</td><td>中</td></tr>
+  </tbody>
+</table>
+
+<!-- Section 3 -->
+<h1 id="sec3">三、PDO 深度监测</h1>
+
+<p><strong>当前状态</strong>：2026年6月PDO指数 <span class="data-highlight dh-cold">-1.76</span>，持续强负相位。自2020年初以来持续冷相位已逾 <strong>5年</strong>。2025年7月曾创极端低点 <strong>-4.21</strong>（有记录以来最低之一），2025年12月反弹至-0.39，2026年再度走弱。</p>
+
+<div class="alert alert-info">
+  <div class="alert-title">研究进展</div>
+  <p>Nature 2025年研究指出：人类温室气体排放驱动了PDO负相位趋势，预估未来20-30年PDO将维持偏负状态。这与自然周期（通常20-30年）叠加，可能导致冷相位持续时间超预期。</p>
+</div>
+
+<p><strong>农业影响</strong>：</p>
+<ul>
+  <li>PDO负相位增强西伯利亚高压，冬季冷空气南下频率增加</li>
+  <li>中国北方：极端低温风险增加，越冬作物需加强防寒措施</li>
+  <li>美国西海岸：冬季降水偏多，春季播种窗口可能推迟</li>
+  <li>阿拉斯加湾：渔业资源分布变化，影响相关产业链</li>
+</ul>
+
+<!-- Section 4 -->
+<h1 id="sec4">四、NAO 监测</h1>
+
+<p><strong>当前状态</strong>：2026年6月NAO <span class="data-highlight dh-neutral">-0.74</span>，负相位。2025年全年平均+0.03接近中性，2026年初波动较大：1月-0.36 → 2月+0.68 → 6月-0.74。</p>
+
+<p>NAO负相位的影响：</p>
+<ul>
+  <li>美国东部：冬季偏冷，能源需求增加</li>
+  <li>欧洲南部：降水偏多，地中海气候区湿润</li>
+  <li>北大西洋：墨西哥湾流位置调制，影响海洋生态系统和渔业资源分布</li>
+</ul>
+
+<!-- Section 5 -->
+<h1 id="sec5">五、IOD 监测</h1>
+
+<p><strong>当前状态</strong>：DMI指数 <span class="data-highlight dh-neutral">-0.02°C</span>，接近中性。单个月份未达正/负位相阈值（±0.4°C）。</p>
+
+<div class="alert alert-warning">
+  <div class="alert-title">潜在风险：IOD转正</div>
+  <p>BOM（澳大利亚气象局）模型预测南半球冬春季（7-11月）IOD<strong>可能发展为正位相</strong>。若IOD转正，将与厄尔尼诺形成"<strong>双重打击</strong>"——正IOD导致东非多雨、东南亚和澳大利亚干旱加剧，放大厄尔尼诺的全球影响。</p>
+</div>
+
+<!-- Section 6 -->
+<h1 id="sec6">六、全球海温概况</h1>
+
+<ul>
+  <li>2026年5月全球SST为 <strong>1900年以来最暖的5月</strong></li>
+  <li>海洋热含量异常几乎是2023年厄尔尼诺发展同期的 <strong>两倍</strong></li>
+  <li>次表层50-150m温度异常局部高达 <strong>+6°C</strong></li>
+  <li>异常偏暖的海温为台风发展提供充足能量</li>
+  <li><strong>2026年台风预计偏多偏强</strong>，需特别关注西北太平洋和北大西洋飓风活动</li>
+</ul>
+
+<!-- Section 7 -->
+<h1 id="sec7">七、主要产区气象监测</h1>
+
+<p>本面板监测全球 <strong>59个作物产区</strong>，覆盖玉米（11个）、大豆（13个）、小麦（15个）、棕榈油（3个）、白糖（5个）、棉花（5个）、咖啡（7个）七大品种。</p>
+
+<h2>7.1 玉米产区（中国主产区）</h2>
+<table>
+  <caption data-label="表5">玉米主产区气象概况</caption>
+  <thead>
+    <tr><th>产区</th><th>国家</th><th>30天积温(>10°C)</th><th>30天降水</th><th>干旱等级</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>齐齐哈尔</td><td>中国</td><td>~450°C</td><td>~80mm</td><td>无干旱</td></tr>
+    <tr><td>长春</td><td>中国</td><td>~520°C</td><td>~95mm</td><td>无干旱</td></tr>
+    <tr><td>郑州</td><td>中国</td><td>~580°C</td><td>~45mm</td><td><span class="data-highlight dh-warning">轻度干旱</span></td></tr>
+    <tr><td>Des Moines</td><td>美国</td><td>~620°C</td><td>~110mm</td><td>无干旱</td></tr>
+  </tbody>
+</table>
+
+<h2>7.2 大豆产区</h2>
+<table>
+  <caption data-label="表6">大豆主产区气象概况</caption>
+  <thead>
+    <tr><th>产区</th><th>国家</th><th>30天积温</th><th>30天降水</th><th>干旱等级</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Des Moines, IA</td><td>美国</td><td>~620°C</td><td>~110mm</td><td>无干旱</td></tr>
+    <tr><td>Campo Grande</td><td>巴西</td><td>~180°C</td><td>~35mm</td><td><span class="data-highlight dh-warning">中度干旱</span></td></tr>
+    <tr><td>Passo Fundo</td><td>巴西</td><td>~120°C</td><td>~55mm</td><td>轻度干旱</td></tr>
+  </tbody>
+</table>
+
+<h2>7.3 小麦产区</h2>
+<p>中国主产区（河南、山东、河北）目前处于<strong>灌浆期</strong>，这是产量形成的关键阶段。需要重点关注：</p>
+<ul>
+  <li>干热风天气（>30°C + <30%湿度）对品质的损害</li>
+  <li>澳大利亚产区降水偏少，需关注墒情变化对产量的影响</li>
+  <li>加拿大和乌克兰产区目前温度适宜，利于灌浆充实</li>
+</ul>
+
+<!-- Section 8 -->
+<h1 id="sec8">八、AI 交易策略总结</h1>
+
+<table>
+  <caption data-label="表7">基于气象数据的交易策略建议</caption>
+  <thead>
+    <tr><th>品种</th><th>信号</th><th>置信度</th><th>核心逻辑</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>玉米</strong></td><td><span class="data-highlight dh-cold">偏多</span></td><td>72%</td><td>主产区墒情良好，积温充足；美国产区无干旱</td></tr>
+    <tr><td><strong>大豆</strong></td><td><span class="data-highlight dh-warning">观望</span></td><td>58%</td><td>巴西产区降水不均，需持续关注南半球春季墒情</td></tr>
+    <tr><td><strong>小麦</strong></td><td><span class="data-highlight dh-cold">偏多</span></td><td>65%</td><td>灌浆期条件适宜，品质预期良好</td></tr>
+    <tr><td><strong>棕榈油</strong></td><td><span class="data-highlight dh-cold">偏多</span></td><td>70%</td><td>马来印尼降水偏多，或影响收获进度和产量</td></tr>
+  </tbody>
+</table>
+
+<div class="alert">
+  <div class="alert-title">策略说明</div>
+  <p>以上策略基于当前气象条件和历史统计规律生成，仅供参考。实际交易需结合基本面、技术面和市场情绪综合判断。气象条件变化快，建议每周更新数据后重新评估。</p>
+</div>
+
+<!-- Section 9 -->
+<h1 id="sec9">九、重点风险提示</h1>
+
+<ol>
+  <li><strong>厄尔尼诺快速增强</strong>：峰值或达+2.0°C以上，全球农产品供应链承压，需提前布局对冲</li>
+  <li><strong>PDO+ENSO反向配置</strong>：PDO冷相位可能减弱ENSO对北美的传统影响，需独立评估而非依赖历史规律</li>
+  <li><strong>IOD转正风险</strong>：7-11月若形成正IOD，东南亚干旱将加剧，棕榈油、橡胶面临减产</li>
+  <li><strong>台风活跃</strong>：海温异常偏高，2026年下半年台风预计偏多偏强，中国南方和东南亚需防范</li>
+  <li><strong>极端天气频发</strong>：多指数叠加下，全球极端天气事件概率上升，农业保险需求增加</li>
+</ol>
+
+<!-- Section 10 -->
+<h1 id="sec10">十、数据说明与免责声明</h1>
+
+<h2>数据来源</h2>
+<table>
+  <thead>
+    <tr><th>数据源</th><th>内容</th><th>更新频率</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>NOAA CPC</td><td>ENSO监测与预测</td><td>周/月</td></tr>
+    <tr><td>NOAA NCEI</td><td>PDO、NAO指数</td><td>月</td></tr>
+    <tr><td>BOM Australia</td><td>IOD监测</td><td>周</td></tr>
+    <tr><td>Open-Meteo</td><td>产区气象数据（温度、降水、土壤湿度）</td><td>实时</td></tr>
+    <tr><td>wttr.in</td><td>城市天气实况</td><td>实时</td></tr>
+  </tbody>
+</table>
+
+<h2>免责声明</h2>
+<p>本报告基于公开气象数据和统计模型生成，仅供信息参考之用。报告中的预测和策略建议不构成任何投资或商业决策的依据。实际天气存在不确定性，模型预测可能与实际情况存在偏差。农业决策、交易决策请结合专业机构意见和当地气象部门发布的正式预报。</p>
+
+<div class="footer-note">
+  <p>报告生成时间：2026年7月3日 | 气象视界 (Qiwè Vision)</p>
+  <p>下次更新建议：每周一</p>
+</div>
+
+</body>
+</html>
